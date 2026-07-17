@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Resume Analyzer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #6366f1, #a78bfa, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      color: #94a3b8;
+      margin-top: 8px;
+      font-size: 1rem;
+    }
+
+    .api-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+      align-items: center;
+    }
+
+    .api-row input {
+      flex: 1;
+      padding: 12px 16px;
+      background: #1e2130;
+      border: 1px solid #2d3148;
+      border-radius: 10px;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .api-row input:focus { border-color: #6366f1; }
+
+    .api-row a {
+      color: #6366f1;
+      font-size: 0.85rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .api-row a:hover { text-decoration: underline; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: #1e2130;
+      border: 1px solid #2d3148;
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .card label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+
+    .card textarea {
+      width: 100%;
+      min-height: 220px;
+      background: #13151f;
+      border: 1px solid #2d3148;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      padding: 12px;
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .card textarea:focus { border-color: #6366f1; }
+
+    .card textarea::placeholder { color: #475569; }
+
+    button#analyzeBtn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      letter-spacing: 0.02em;
+    }
+
+    button#analyzeBtn:hover { opacity: 0.9; transform: translateY(-1px); }
+    button#analyzeBtn:active { transform: translateY(0); }
+    button#analyzeBtn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    #results {
+      margin-top: 32px;
+      display: none;
+    }
+
+    .score-banner {
+      background: linear-gradient(135deg, #1e2130, #252840);
+      border: 1px solid #6366f1;
+      border-radius: 14px;
+      padding: 28px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .score-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+
+    .score-number {
+      font-size: 4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #6366f1, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .score-bar-wrap {
+      margin: 16px auto 0;
+      max-width: 300px;
+      background: #2d3148;
+      border-radius: 99px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #6366f1, #a78bfa);
+      transition: width 1s ease;
+    }
+
+    .section-card {
+      background: #1e2130;
+      border: 1px solid #2d3148;
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 16px;
+    }
+
+    .section-card h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a78bfa;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-card .content {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      line-height: 1.75;
+      white-space: pre-wrap;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-box {
+      background: #2d1515;
+      border: 1px solid #7f1d1d;
+      border-radius: 10px;
+      padding: 16px 20px;
+      color: #fca5a5;
+      margin-top: 20px;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      color: #475569;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AI Resume Analyzer</h1>
+      <p>Paste your resume and a job description — get a score, match analysis, and improvement tips.</p>
+    </header>
+
+    <div class="api-row">
+      <input type="password" id="apiKey" placeholder="Paste your OpenAI API key here (sk-...)" autocomplete="off" />
+      <a href="https://platform.openai.com/api-keys" target="_blank">Get a free key →</a>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <label>📄 Your Resume</label>
+        <textarea id="resume" placeholder="Paste your full resume text here...&#10;&#10;Include your work experience, skills, education, etc."></textarea>
+      </div>
+      <div class="card">
+        <label>💼 Job Description</label>
+        <textarea id="jobDesc" placeholder="Paste the job posting here...&#10;&#10;The more detail the better — requirements, responsibilities, etc."></textarea>
+      </div>
+    </div>
+
+    <button id="analyzeBtn" onclick="analyze()">Analyze My Resume</button>
+
+    <div id="results"></div>
+
+    <footer>Built with OpenAI API &bull; Open source on GitHub</footer>
+  </div>
+
+  <script>
+    async function analyze() {
+      const apiKey = document.getElementById('apiKey').value.trim();
+      const resume = document.getElementById('resume').value.trim();
+      const jobDesc = document.getElementById('jobDesc').value.trim();
+      const btn = document.getElementById('analyzeBtn');
+      const resultsDiv = document.getElementById('results');
+
+      if (!apiKey) return alert('Please enter your OpenAI API key.');
+      if (!resume) return alert('Please paste your resume.');
+      if (!jobDesc) return alert('Please paste the job description.');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Analyzing...';
+      resultsDiv.style.display = 'none';
+      resultsDiv.innerHTML = '';
+
+      const prompt = `You are an expert resume coach and recruiter. Analyze the resume below against the job description provided.
+
+Return your analysis in EXACTLY this format (keep the headers as written):
+
+SCORE: [number 1-10]
+
+MATCH ANALYSIS:
+[2-4 sentences on how well this resume matches the job. Be specific — call out matching skills, experience gaps, and keyword alignment.]
+
+STRENGTHS:
+[3-5 bullet points of what the resume does well for this role]
+
+IMPROVEMENTS:
+[4-6 specific, actionable bullet points on what to add, change, or remove to better match this job]
+
+MISSING KEYWORDS:
+[comma-separated list of important keywords from the job description that are missing from the resume]
+
+---
+
+RESUME:
+${resume}
+
+---
+
+JOB DESCRIPTION:
+${jobDesc}`;
+
+      try {
+        const response = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: [{ role: 'user', content: prompt }],
+            temperature: 0.7,
+            max_tokens: 1000
+          })
+        });
+
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.error?.message || `API error ${response.status}`);
+        }
+
+        const data = await response.json();
+        const text = data.choices[0].message.content;
+
+        renderResults(text);
+      } catch (err) {
+        resultsDiv.style.display = 'block';
+        resultsDiv.innerHTML = `<div class="error-box">❌ <strong>Error:</strong> ${err.message}<br><br>Double-check your API key and make sure you have credits on your OpenAI account.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Analyze My Resume';
+      }
+    }
+
+    function renderResults(text) {
+      const resultsDiv = document.getElementById('results');
+      resultsDiv.style.display = 'block';
+
+      // Parse score
+      const scoreMatch = text.match(/SCORE:\s*(\d+(\.\d+)?)/i);
+      const score = scoreMatch ? parseFloat(scoreMatch[1]) : null;
+
+      // Parse sections
+      const sections = [
+        { key: 'MATCH ANALYSIS', icon: '🎯', title: 'Match Analysis' },
+        { key: 'STRENGTHS', icon: '✅', title: 'Strengths' },
+        { key: 'IMPROVEMENTS', icon: '🔧', title: 'How to Improve' },
+        { key: 'MISSING KEYWORDS', icon: '🔍', title: 'Missing Keywords' },
+      ];
+
+      let html = '';
+
+      // Score banner
+      if (score !== null) {
+        const pct = (score / 10) * 100;
+        html += `
+          <div class="score-banner">
+            <div class="score-label">Overall Match Score</div>
+            <div class="score-number">${score}<span style="font-size:1.5rem;color:#6366f1">/10</span></div>
+            <div class="score-bar-wrap">
+              <div class="score-bar-fill" style="width:0%" id="scoreBar"></div>
+            </div>
+          </div>`;
+      }
+
+      // Section cards
+      for (let i = 0; i < sections.length; i++) {
+        const { key, icon, title } = sections[i];
+        const nextKey = sections[i + 1]?.key;
+        const regex = new RegExp(`${key}:\\s*([\\s\\S]*?)${nextKey ? `(?=${nextKey}:)` : '$'}`, 'i');
+        const match = text.match(regex);
+        if (match) {
+          const content = match[1].trim();
+          html += `
+            <div class="section-card">
+              <h3>${icon} ${title}</h3>
+              <div class="content">${content}</div>
+            </div>`;
+        }
+      }
+
+      resultsDiv.innerHTML = html;
+
+      // Animate score bar
+      if (score !== null) {
+        setTimeout(() => {
+          const bar = document.getElementById('scoreBar');
+          if (bar) bar.style.width = `${(score / 10) * 100}%`;
+        }, 100);
+      }
+
+      resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  </script>
+</body>
+</html>
