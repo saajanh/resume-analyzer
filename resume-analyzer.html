@@ -285,8 +285,12 @@
     </header>
 
     <div class="api-row">
-      <input type="password" id="apiKey" placeholder="Paste your OpenAI API key here (sk-...)" autocomplete="off" />
+      <input type="password" id="apiKey" placeholder="Paste your OpenAI API key here (sk-...)" autocomplete="off" oninput="saveKey()" />
       <a href="https://platform.openai.com/api-keys" target="_blank">Get a free key →</a>
+    </div>
+    <div style="margin-top:-18px; margin-bottom:22px; font-size:0.8rem; color:#475569;">
+      🔒 Your key is saved in this browser only — never sent anywhere except OpenAI.
+      <span id="clearKeyLink" style="display:none"> · <a href="#" onclick="clearKey(); return false;" style="color:#f87171;">Forget key</a></span>
     </div>
 
     <div class="grid">
@@ -321,6 +325,29 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   </script>
   <script>
+    // Load saved key on page open
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = sessionStorage.getItem('oai_key');
+      if (saved) {
+        document.getElementById('apiKey').value = saved;
+        document.getElementById('clearKeyLink').style.display = 'inline';
+      }
+    });
+
+    function saveKey() {
+      const val = document.getElementById('apiKey').value;
+      if (val.startsWith('sk-')) {
+        sessionStorage.setItem('oai_key', val);
+        document.getElementById('clearKeyLink').style.display = 'inline';
+      }
+    }
+
+    function clearKey() {
+      sessionStorage.removeItem('oai_key');
+      document.getElementById('apiKey').value = '';
+      document.getElementById('clearKeyLink').style.display = 'none';
+    }
+
     function handleDrag(e, zoneId) {
       e.preventDefault();
       document.getElementById(zoneId).classList.add('dragover');
