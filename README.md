@@ -8,7 +8,7 @@ A lightweight, single-file web app that uses the OpenAI API to analyze your resu
 - **Match Analysis** — plain-English breakdown of alignment and gaps
 - **Strengths** — what your resume already does well for this role
 - **Improvement Tips** — specific, actionable changes to make
-- **Missing Keywords** — ATS keywords from the job posting you haven't used
+- **Missing Keywords** — keywords from the job posting you haven't used (important for passing ATS — Applicant Tracking System — the software companies use to automatically filter resumes before a human ever sees them)
 
 ## How to Use
 
@@ -24,8 +24,8 @@ A lightweight, single-file web app that uses the OpenAI API to analyze your resu
 
 ## Why I Built This
 
-Job searching is hard. I wanted a tool that gives honest, specific feedback on how well a resume actually matches a real job posting — not generic advice. This was also a project to get hands-on with AI APIs.
+Searching for a job can be daunting. I set out to create a tool that gives honest, specific feedback on how well a resume actually matches a real job posting — to alleviate some of the uncertainty that comes with applying. This tool provides tailored suggestions and can be used for any job posting. Another reason for creating this analyzer was to get hands-on experience building with AI APIs and to have a real project that demonstrates what's possible when you combine AI with a practical, everyday problem.
 
 ---
 
-*Built by [Your Name] — feel free to fork and improve it!*
+*Built by Saajan — open source and free to amend.*
